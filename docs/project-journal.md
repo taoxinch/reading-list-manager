@@ -30,3 +30,27 @@ This journal is kept in the repository and updated as work progresses. It record
 | Build / tests / static analysis | not yet configured |
 
 ---
+
+## 2026-12-01 — Build baseline (Gradle wrapper + pinned dependencies)
+
+### Decisions
+
+- **Kotlin**: 2.3.21 (latest 2.x stable compatible with Gradle 8.14.8; 2.4.x targets Gradle 9).
+- **JUnit**: 5.14.5 (Jupiter) — 5.x chosen over 6.x for API stability.
+- **Wrapper `distributionUrl`**: pointed at the Tencent mirror so `./gradlew` works on a clean clone without a VPN.
+- **Java toolchain**: pinned to 21 via `jvmToolchain(21)`.
+
+### Issues & resolutions
+
+- `:test` first failed with "Could not complete execution for Gradle Test Executor" — fixed by adding `testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.14.5")`.
+
+### Toolchain status
+
+| Part | Status |
+|---|---|
+| Gradle wrapper | generated (8.14.8), committed |
+| Build | `./gradlew build` succeeds |
+| Tests | 1 smoke test passes (JUnit 5 wired) |
+| Static analysis | not yet configured |
+
+---
