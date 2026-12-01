@@ -25,3 +25,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Runtime data (created by the CLI, never committed)
+readinglist.json

@@ -66,6 +66,7 @@ This journal is kept in the repository and updated as work progresses. It record
 ### Issues & resolutions
 
 - Clikt's `.default()` is a top-level extension function that needs an explicit import (`com.github.ajalt.clikt.parameters.options.default`).
+- The runtime data file `readinglist.json` was accidentally committed with the source; caught it in `git status`, added it to `.gitignore`, and removed it from tracking.
 
 ### Toolchain status
 
