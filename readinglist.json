@@ -1,0 +1,10 @@
+{
+    "books": [
+        {
+            "title": "Clean Code",
+            "author": "Robert Martin",
+            "status": "reading",
+            "rating": 5
+        }
+    ]
+}

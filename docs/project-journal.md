@@ -54,3 +54,26 @@ This journal is kept in the repository and updated as work progresses. It record
 | Static analysis | not yet configured |
 
 ---
+
+## 2026-12-01 — Domain model, CLI and persistence
+
+### Decisions
+
+- **CLI library**: Clikt 4.4.0 (not 5.2.1) — Clikt 5 changed the option/argument API substantially; 4.4.0 is stable and well-documented.
+- **Persistence**: kotlinx-serialization-json 1.13.0, storing a `ReadingList` as pretty-printed JSON.
+- **Two non-trivial data structures**: `Book` (enum status, validated 1-5 rating) and `ReadingList` (duplicate detection, update, filter by status, sort, count-by-status).
+
+### Issues & resolutions
+
+- Clikt's `.default()` is a top-level extension function that needs an explicit import (`com.github.ajalt.clikt.parameters.options.default`).
+
+### Toolchain status
+
+| Part | Status |
+|---|---|
+| CLI | 5 sub-commands (add/list/update/remove/stats) |
+| Persistence | JSON file, load/save with clear errors |
+| Tests | 21 tests (domain, persistence, CLI parsing) |
+| Static analysis | not yet configured |
+
+---
