@@ -21,6 +21,13 @@ data class Book(
     init {
         require(title.isNotBlank()) { "title must not be blank" }
         require(author.isNotBlank()) { "author must not be blank" }
-        require(rating == null || rating in 1..5) { "rating must be between 1 and 5" }
+        require(rating == null || rating in MIN_RATING..MAX_RATING) {
+            "rating must be between $MIN_RATING and $MAX_RATING"
+        }
+    }
+
+    companion object {
+        const val MIN_RATING = 1
+        const val MAX_RATING = 5
     }
 }
