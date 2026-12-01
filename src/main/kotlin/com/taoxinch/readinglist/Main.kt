@@ -45,17 +45,17 @@ abstract class ReadingListCommand(name: String, help: String) : CliktCommand(nam
             execute(list, store)
             store.save(list)
         } catch (e: DuplicateBookException) {
-            throw CliktError(e.message ?: "book already exists")
+            throw CliktError(e.message ?: "book already exists", e)
         } catch (e: BookNotFoundException) {
-            throw CliktError(e.message ?: "book not found")
+            throw CliktError(e.message ?: "book not found", e)
         } catch (e: IllegalArgumentException) {
-            throw CliktError(e.message ?: "invalid input")
+            throw CliktError(e.message ?: "invalid input", e)
         } catch (e: IllegalStateException) {
-            throw CliktError(e.message ?: "data error")
+            throw CliktError(e.message ?: "data error", e)
         }
     }
 
-    protected abstract fun execute(list: ReadingList, store: ReadingListStore)
+    internal abstract fun execute(list: ReadingList, store: ReadingListStore)
 }
 
 class AddCommand : ReadingListCommand(name = "add", help = "Add a book to the reading list") {
@@ -66,7 +66,7 @@ class AddCommand : ReadingListCommand(name = "add", help = "Add a book to the re
     internal val rating by option("--rating", "-r", help = "Rating 1-5").int()
     internal val note by option("--note", "-n", help = "Personal note").default("")
 
-    override fun execute(list: ReadingList, store: ReadingListStore) {
+    internal override fun execute(list: ReadingList, store: ReadingListStore) {
         val book = Book(title.trim(), author.trim(), parseStatus(status), rating, note.trim())
         list.add(book)
         echo("Added: ${formatBook(book)}")
@@ -79,7 +79,7 @@ class ListCommand : ReadingListCommand(name = "list", help = "List books in the 
     internal val sort by option("--sort", help = "Sort by title or author")
         .choice("title", "author").default("title")
 
-    override fun execute(list: ReadingList, store: ReadingListStore) {
+    internal override fun execute(list: ReadingList, store: ReadingListStore) {
         val books = status?.let { list.filterByStatus(parseStatus(it)) } ?: list.books.toList()
         val sorted = if (sort == "author") books.sortedBy { it.author.lowercase() }
                      else books.sortedBy { it.title.lowercase() }
@@ -98,9 +98,9 @@ class UpdateCommand : ReadingListCommand(name = "update", help = "Update a book'
     internal val rating by option("--rating", "-r", help = "New rating 1-5").int()
     internal val note by option("--note", "-n", help = "New note")
 
-    override fun execute(list: ReadingList, store: ReadingListStore) {
-        if (status == null && rating == null && note == null) {
-            throw IllegalArgumentException("provide at least one of --status, --rating, --note")
+    internal override fun execute(list: ReadingList, store: ReadingListStore) {
+        require(status != null || rating != null || note != null) {
+            "provide at least one of --status, --rating, --note"
         }
         val updated = list.update(title.trim(), status?.let { parseStatus(it) }, rating, note?.trim())
         echo("Updated: ${formatBook(updated)}")
@@ -110,14 +110,14 @@ class UpdateCommand : ReadingListCommand(name = "update", help = "Update a book'
 class RemoveCommand : ReadingListCommand(name = "remove", help = "Remove a book from the reading list") {
     internal val title by argument("title", help = "Book title")
 
-    override fun execute(list: ReadingList, store: ReadingListStore) {
+    internal override fun execute(list: ReadingList, store: ReadingListStore) {
         val removed = list.remove(title.trim())
         echo("Removed: ${removed.title} by ${removed.author}")
     }
 }
 
 class StatsCommand : ReadingListCommand(name = "stats", help = "Show reading statistics") {
-    override fun execute(list: ReadingList, store: ReadingListStore) {
+    internal override fun execute(list: ReadingList, store: ReadingListStore) {
         val counts = list.countByStatus()
         echo("Total books: ${list.books.size}")
         ReadingStatus.entries.forEach { s -> echo("  ${s.label}: ${counts[s] ?: 0}") }

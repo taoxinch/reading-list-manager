@@ -2,6 +2,8 @@ plugins {
     kotlin("jvm") version "2.3.21"
     kotlin("plugin.serialization") version "2.3.21"
     application
+    id("org.jetbrains.kotlinx.kover") version "0.9.11"
+    id("io.gitlab.arturbosch.detekt") version "1.23.8"
 }
 
 group = "com.taoxinch"
@@ -28,4 +30,13 @@ application {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    allRules = false
+}
+
+tasks.named("check") {
+    dependsOn("koverHtmlReport")
 }

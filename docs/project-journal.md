@@ -78,3 +78,31 @@ This journal is kept in the repository and updated as work progresses. It record
 | Static analysis | not yet configured |
 
 ---
+
+## 2026-12-01 — Tests, coverage and static analysis
+
+### Decisions
+
+- **Coverage**: Kover 0.9.11 — Kotlin-native coverage; `koverHtmlReport` is wired into `check` so `./gradlew build` produces the report.
+- **Static analysis**: detekt 1.23.8 with the default ruleset (`buildUponDefaultConfig`).
+
+### Findings fixed (no suppressions needed)
+
+- 4 × `SwallowedException` — CLI error translation now chains the cause (`CliktError(message, cause)`).
+- 2 × `TooGenericExceptionCaught` — catch `IOException` / `SerializationException` instead of `Exception`.
+- 1 × `MagicNumber` — rating bounds named `MIN_RATING` / `MAX_RATING`.
+- 1 × `UseRequire` — replaced a manual `throw IllegalArgumentException` with `require()`.
+
+### Lesson
+
+- Clikt's `Command.parse(...)` runs the command, it does not just parse. CLI tests therefore drive each command through its full lifecycle (parse → run → persist) against a `@TempDir` file.
+
+### Toolchain status
+
+| Part | Status |
+|---|---|
+| Coverage | 85.5% line (24 tests, 0 failures) |
+| Static analysis | detekt: 0 findings |
+| Build | `./gradlew build` runs tests + detekt + coverage |
+
+---
